@@ -71,7 +71,7 @@ public sealed class FramePreview : Control
     public void SetOffset(int x, int y) { _offsetX = x; _offsetY = y; InvalidateVisual(); }
     public void SetGuides(SpriteLab.Core.EditorGuides guides) { _guides = guides; InvalidateVisual(); }
 
-    public string ZoomLabel => _zoom == 0 ? "Ajustar" : $"{_zoom * 100}%";
+    public string ZoomLabel => _zoom == 0 ? UiText.T("Ajustar") : $"{_zoom * 100}%";
     public void ChangeZoom(int delta)
     {
         _zoom = Math.Clamp((_zoom == 0 ? 1 : _zoom) + delta, 1, 16);

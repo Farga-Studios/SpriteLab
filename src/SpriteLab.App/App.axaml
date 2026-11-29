@@ -2,8 +2,49 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="SpriteLab.App.App"
              RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="SuiteWindow" Color="#171B22" />
+          <SolidColorBrush x:Key="SuitePanel" Color="#202630" />
+          <SolidColorBrush x:Key="SuiteViewer" Color="#11151C" />
+          <SolidColorBrush x:Key="SuiteBorder" Color="#353E4C" />
+          <SolidColorBrush x:Key="SuiteText" Color="#E9EDF3" />
+          <SolidColorBrush x:Key="SuiteMuted" Color="#AAB5C5" />
+          <SolidColorBrush x:Key="SuiteSuccess" Color="#79C9A0" />
+          <SolidColorBrush x:Key="SuiteWarning" Color="#E5B760" />
+          <SolidColorBrush x:Key="SuiteError" Color="#F08B8B" />
+          <SolidColorBrush x:Key="SuiteFocus" Color="#77D9D3" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="SuiteWindow" Color="#F4F6F8" />
+          <SolidColorBrush x:Key="SuitePanel" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="SuiteViewer" Color="#E9EDF2" />
+          <SolidColorBrush x:Key="SuiteBorder" Color="#CED5DE" />
+          <SolidColorBrush x:Key="SuiteText" Color="#202630" />
+          <SolidColorBrush x:Key="SuiteMuted" Color="#536174" />
+          <SolidColorBrush x:Key="SuiteSuccess" Color="#17633D" />
+          <SolidColorBrush x:Key="SuiteWarning" Color="#765000" />
+          <SolidColorBrush x:Key="SuiteError" Color="#9B2630" />
+          <SolidColorBrush x:Key="SuiteFocus" Color="#086769" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
   <Application.Styles>
-    <FluentTheme />
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#086769" />
+        <ColorPaletteResources x:Key="Dark" Accent="#77D9D3" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <Style Selector="MenuItem"><Setter Property="Padding" Value="10,6"/><Setter Property="CornerRadius" Value="4"/></Style>
+    <Style Selector="MenuItem:selected"><Setter Property="Background" Value="{DynamicResource SuiteViewer}"/></Style>
+    <Style Selector="ContextMenu"><Setter Property="Background" Value="{DynamicResource SuitePanel}"/><Setter Property="BorderBrush" Value="{DynamicResource SuiteBorder}"/></Style>
+    <Style Selector="ComboBox"><Setter Property="Background" Value="{DynamicResource SuitePanel}"/><Setter Property="BorderBrush" Value="{DynamicResource SuiteBorder}"/></Style>
+    <Style Selector="TabItem"><Setter Property="Padding" Value="10,6"/></Style>
+    <Style Selector="ToolTip"><Setter Property="Background" Value="{DynamicResource SuitePanel}"/><Setter Property="Foreground" Value="{DynamicResource SuiteText}"/><Setter Property="BorderBrush" Value="{DynamicResource SuiteBorder}"/><Setter Property="Padding" Value="8,4"/></Style>
     <Style Selector="Button.captionButton">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
@@ -15,10 +56,10 @@
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="Button.captionButton:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="#394352" />
+      <Setter Property="Background" Value="{DynamicResource SuiteBorder}" />
     </Style>
     <Style Selector="Button.captionButton:pressed /template/ ContentPresenter">
-      <Setter Property="Background" Value="#29313D" />
+      <Setter Property="Background" Value="{DynamicResource SuiteViewer}" />
     </Style>
     <Style Selector="Button.captionClose:pointerover /template/ ContentPresenter">
       <Setter Property="Background" Value="#C42B36" />
@@ -28,14 +69,14 @@
       <Setter Property="Background" Value="#A91E2C" />
     </Style>
     <Style Selector="Button.primary">
-      <Setter Property="Background" Value="#42678D" />
+      <Setter Property="Background" Value="#086769" />
       <Setter Property="Foreground" Value="#FFFFFF" />
     </Style>
     <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="#527DA7" />
+      <Setter Property="Background" Value="#087477" />
     </Style>
     <Style Selector="Button.primary:pressed /template/ ContentPresenter">
-      <Setter Property="Background" Value="#345475" />
+      <Setter Property="Background" Value="#044F51" />
     </Style>
     <Style Selector="Button.danger:pointerover /template/ ContentPresenter">
       <Setter Property="Background" Value="#C42B36" />
@@ -44,8 +85,9 @@
       <Setter Property="Background" Value="#A91E2C" />
     </Style>
     <Style Selector="Window">
-      <Setter Property="Background" Value="#171B22" />
-      <Setter Property="Foreground" Value="#E3E9F0" />
+      <Setter Property="FontFamily" Value="Segoe UI" />
+      <Setter Property="Background" Value="{DynamicResource SuiteWindow}" />
+      <Setter Property="Foreground" Value="{DynamicResource SuiteText}" />
     </Style>
     <Style Selector="Button">
       <Setter Property="MinHeight" Value="32" />
@@ -53,19 +95,19 @@
     </Style>
 
     <Style Selector="Button:focus-visible /template/ ContentPresenter">
-      <Setter Property="BorderBrush" Value="#81ACDE" />
+      <Setter Property="BorderBrush" Value="{DynamicResource SuiteFocus}" />
       <Setter Property="BorderThickness" Value="2" />
     </Style>
     <Style Selector="Button.captionButton">
       <Setter Property="CornerRadius" Value="0" />
     </Style>
     <Style Selector="TextBlock.panelHeading">
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="14" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="#B6C0CD" />
+      <Setter Property="Foreground" Value="{DynamicResource SuiteFocus}" />
     </Style>
     <Style Selector="TextBlock.muted">
-      <Setter Property="Foreground" Value="#A0AAB8" />
+      <Setter Property="Foreground" Value="{DynamicResource SuiteMuted}" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
   </Application.Styles>

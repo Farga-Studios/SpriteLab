@@ -1,18 +1,48 @@
+using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Styling;
 
 namespace SpriteLab.App.Views;
 
-// Shared tool-window palette aligned with MainWindow.
 internal static class UiPalette
 {
-    public static readonly IBrush Window = Brush("#171B22");
-    public static readonly IBrush Panel = Brush("#202630");
-    public static readonly IBrush Viewer = Brush("#11151C");
-    public static readonly IBrush Border = Brush("#353E4C");
-    public static readonly IBrush Text = Brush("#E3E9F0");
-    public static readonly IBrush Muted = Brush("#AEBCCA");
-    public static readonly IBrush Icon = Brush("#DCE5EF");
-    public static readonly IBrush Accent = Brush("#79C9A0");
+    private static readonly string PreferencePath = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SpriteLab", "preferences-theme.txt");
 
-    private static IBrush Brush(string hex) => new SolidColorBrush(Color.Parse(hex));
+    public static void Initialize(Application app)
+    {
+        try
+        {
+            if (File.Exists(PreferencePath) && File.ReadAllText(PreferencePath).Trim() == "light")
+                app.RequestedThemeVariant = ThemeVariant.Light;
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
+
+    public static void Save(bool light)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(PreferencePath)!);
+        File.WriteAllText(PreferencePath, light ? "light" : "dark");
+        Application.Current!.RequestedThemeVariant = light ? ThemeVariant.Light : ThemeVariant.Dark;
+    }
+
+    private static IBrush Get(string role)
+    {
+        var app = Application.Current!;
+        return (IBrush)app.FindResource(app.ActualThemeVariant, "Suite" + role)!;
+    }
+
+    public static IBrush Window => Get("Window");
+    public static IBrush Panel => Get("Panel");
+    public static IBrush Viewer => Get("Viewer");
+    public static IBrush Border => Get("Border");
+    public static IBrush Text => Get("Text");
+    public static IBrush Muted => Get("Muted");
+    public static IBrush Success => Get("Success");
+    public static IBrush Warning => Get("Warning");
+    public static IBrush Error => Get("Error");
+    public static IBrush Icon => Text;
+    public static IBrush Accent => Get("Focus");
 }

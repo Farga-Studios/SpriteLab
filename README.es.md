@@ -6,6 +6,10 @@
   <p><a href="README.md">English</a> · Español · <a href="docs/USER-GUIDE.md">Manual</a> · <a href="https://github.com/Farga-Studios/SpriteLab/releases">Descargas</a></p>
 </div>
 
+## Windows x64 · 0.7.0
+
+Cambio de tema e idioma en caliente con el proyecto abierto. El inspector agrupa alineación, edición múltiple y guías. Comparte Design System 1.0 y la identidad oficial de Farga Studios. El actualizador sigue en 0.3.0. [0.7.0](docs/RELEASE-v0.7.0.md)
+
 ## Características
 
 | Área | Funcionalidades |
@@ -21,7 +25,7 @@
 
 ## Instalación
 
-Versión candidata: **0.6.8**. CI genera instalador y ZIP portátil para Windows x64. Todavía no hay una versión pública firmada de la aplicación.
+La aceptación de **0.7.0** en Windows ha finalizado. Las descargas se habilitan al publicar la versión.
 
 [Descargas oficiales](https://github.com/Farga-Studios/SpriteLab/releases) · [Compilaciones de desarrollo](https://github.com/Farga-Studios/SpriteLab/actions/workflows/build.yml) · [Versión portátil](docs/PORTABLE.md).
 
@@ -48,7 +52,7 @@ Las dependencias se restauran desde NuGet.org sin credenciales privadas.
 
 [Manual](docs/USER-GUIDE.md) · [Compilación](docs/BUILD.md) · [Hoja de ruta](docs/ROADMAP.md) · [Cambios](CHANGELOG.md) · [Incidencias](https://github.com/Farga-Studios/SpriteLab/issues).
 
-Incluye versión, pasos y un ejemplo sin datos privados al informar de un fallo. Las actualizaciones firmadas todavía están en validación.
+Incluye versión, pasos y un ejemplo sin datos privados al informar de un fallo. Para fallos de actualización incluye la versión instalada y el mensaje de error.
 
 ## Licencia
 
@@ -57,3 +61,5 @@ Código original bajo [MIT](LICENSE). Las dependencias conservan sus licencias. 
 ---
 
 <div align="center"><strong><a href="https://github.com/Farga-Studios">Farga Studios</a></strong><br/><em>Forging games. Empowering creators.</em></div>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="src/SpriteLab.App/Assets/Farga-blanco.png"><img alt="Farga Studios" src="src/SpriteLab.App/Assets/Farga-negro.png" width="84"></picture>

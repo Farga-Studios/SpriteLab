@@ -1,5 +1,5 @@
 #ifndef AppVersion
-  #define AppVersion "0.6.8"
+  #define AppVersion "0.7.0"
 #endif
 #ifndef PublishDir
   #define PublishDir "..\portable"
@@ -74,4 +74,19 @@ begin
   finally
     CloseHandle(Handle);
   end;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  Id, Receipt: String;
+  I: Integer;
+begin
+  if CurStep <> ssDone then Exit;
+  Id := ExpandConstant('{param:RECOVERYID|}');
+  if Length(Id) <> 32 then Exit;
+  for I := 1 to Length(Id) do
+    if Pos(Id[I], '0123456789abcdef') = 0 then Exit;
+  Receipt := AddBackslash(ExtractFileDir(ExpandConstant('{srcexe}'))) + 'installer-' + Id + '.receipt';
+  if not SaveStringToFile(Receipt, 'completed:' + Id, False) then
+    Log('Unable to persist recovery completion receipt');
 end;

@@ -11,11 +11,20 @@ namespace SpriteLab.App.Views;
 
 internal sealed class SuiteDialog : Window
 {
+    internal static readonly Bitmap Logo = LoadLogo();
+
+    private static Bitmap LoadLogo()
+    {
+        using var stream = AssetLoader.Open(new Uri("avares://SpriteLab.App/Assets/SpriteLab.png"));
+        return new Bitmap(stream);
+    }
+
     private bool _prepared;
     private void Prepare()
     {
         if(_prepared)return;
         _prepared=true;
+        Icon ??= new WindowIcon(Logo);
         SystemDecorations=SystemDecorations.BorderOnly;
         Background=UiPalette.Window;Foreground=UiPalette.Text;
         WindowStartupLocation=WindowStartupLocation.CenterOwner;
@@ -27,10 +36,14 @@ internal sealed class SuiteDialog : Window
             Text=Title,FontWeight=FontWeight.SemiBold,VerticalAlignment=VerticalAlignment.Center,TextTrimming=TextTrimming.CharacterEllipsis}};
         caption.PointerPressed+=(_,e)=>{if(e.GetCurrentPoint(this).Properties.IsLeftButtonPressed){BeginMoveDrag(e);e.Handled=true;}};
         var header=new Grid{Height=36,Background=UiPalette.Panel,ColumnDefinitions=new ColumnDefinitions("*,Auto")};
-        header.Children.Add(caption);Grid.SetColumn(close,1);header.Children.Add(close);
+        var mark = new Image { Source = Logo, Width = 20, Height = 20, Margin = new Thickness(12,0,0,0) };
+        header.ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto");
+        header.Children.Add(mark);
+        Grid.SetColumn(caption,1); header.Children.Add(caption);
+        Grid.SetColumn(close,2); header.Children.Add(close);
         var root=new Grid{RowDefinitions=new RowDefinitions("Auto,*")};root.Children.Add(header);
         if(body is not null){Grid.SetRow(body,1);root.Children.Add(body);}
-        if(body is not null) foreach(var button in body.GetLogicalDescendants().OfType<Button>())
+        if(body is not null && !body.GetLogicalDescendants().OfType<Button>().Any(b => b.IsDefault)) foreach(var button in body.GetLogicalDescendants().OfType<Button>())
         {
             if(button.Classes.Contains("primary")) { button.IsDefault=true; break; }
         }

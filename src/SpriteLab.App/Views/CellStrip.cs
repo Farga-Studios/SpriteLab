@@ -50,8 +50,8 @@ public sealed class CellStrip : Control
     }
     private int _first;
     private const int Slot = 84;
-    private static readonly IBrush LabelBrush = new SolidColorBrush(Color.Parse("#C5CFDA"));
-    private static readonly IBrush Tile = new SolidColorBrush(Color.Parse("#303946"));
+    private static IBrush LabelBrush => UiPalette.Text;
+    private static IBrush Tile => UiPalette.Viewer;
     private static readonly Pen Drop = new(new SolidColorBrush(Color.Parse("#6AC5FF")), 3);
     private static readonly Pen Active = new(new SolidColorBrush(Color.Parse("#FFC65C")), 2);
     public event Action<int>? CellSelected;
