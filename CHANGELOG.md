@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0 · Aprobada para publicación / Approved for release
+
+- ES · Cambio de tema e idioma en caliente con el proyecto abierto. El inspector agrupa alineación, edición múltiple y guías. Comparte Design System 1.0 y la identidad oficial de Farga Studios. El actualizador sigue en 0.3.0.
+- EN · Switch theme and language with the project open. The inspector groups alignment, batch editing and guides. Uses Design System 1.0 and official Farga Studios branding. The updater remains at 0.3.0.
+
+- ES · Aceptación de Windows completada desde 0.6.11, incluida la restauración y la conservación de preferencias.
+- EN · Windows acceptance completed from 0.6.11, including rollback and preference retention.
+
 ## 0.6.8 — Update foundation
 - Authenticated manifest and bounded checksum-verified installer download; startup and manual check.
 - Pending pinned public key, distribution setup, automatic installation/restart and rollback acceptance.
