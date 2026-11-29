@@ -4,10 +4,10 @@
         x:Class="SpriteLab.App.Views.MainWindow"
         Title="SpriteLab" Icon="avares://SpriteLab.App/Assets/SpriteLab.png" Width="1280" Height="800"
         MinWidth="1040" MinHeight="760"
-        SystemDecorations="BorderOnly" Background="#171B22">
+        SystemDecorations="BorderOnly" Background="{DynamicResource SuiteWindow}">
 
   <Grid RowDefinitions="Auto,Auto,*,Auto">
-    <Grid Grid.Row="0" Background="#242A34" ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto" Height="36">
+    <Grid Grid.Row="0" Background="{DynamicResource SuitePanel}" ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto" Height="36">
       <Border Background="Transparent" Padding="10,0" PointerPressed="OnCaptionPressed">
         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
           <Image Source="avares://SpriteLab.App/Assets/SpriteLab.png" Width="20" Height="20" />
@@ -61,15 +61,14 @@
       <Button Grid.Column="4" x:Name="CaptionMaximize" Click="OnCaptionMaximize" Classes="captionButton" Content="□" />
       <Button Grid.Column="5" x:Name="CaptionClose" Click="OnCaptionClose" Classes="captionButton captionClose" Content="×" />
     </Grid>
-    <Border Grid.Row="1" Background="#202630" Padding="14,10">
+    <Border Grid.Row="1" Background="{DynamicResource SuitePanel}" Padding="14,10">
       <Grid ColumnDefinitions="*,Auto">
         <StackPanel Orientation="Horizontal" Spacing="12">
-          <TextBlock Text="SPRITELAB" FontSize="17" FontWeight="Bold" VerticalAlignment="Center" />
-          <TextBlock Text="Espacio de trabajo" Classes="muted" VerticalAlignment="Center" />
+          <TextBlock Text="Espacio de trabajo" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
         </StackPanel>
         <StackPanel Grid.Column="1" Spacing="2">
-          <TextBlock x:Name="ProjectText" MaxWidth="320" TextTrimming="CharacterEllipsis" Text="Proyecto sin guardar" HorizontalAlignment="Right" Classes="muted" />
-          <TextBlock x:Name="SaveIndicator" Text="Sin guardar" FontSize="11" HorizontalAlignment="Right" Classes="muted" />
+          <TextBlock x:Name="ProjectText" MaxWidth="320" TextTrimming="CharacterEllipsis" Text="" HorizontalAlignment="Right" Classes="muted" />
+          <TextBlock x:Name="SaveIndicator" Text="Proyecto sin guardar" FontSize="12" HorizontalAlignment="Right" Classes="muted" />
         </StackPanel>
       </Grid>
     </Border>
@@ -84,15 +83,15 @@
       <Grid.RowDefinitions>
         <RowDefinition Height="*" MinHeight="200" />
         <RowDefinition Height="5" />
-        <RowDefinition Height="320" MinHeight="220" MaxHeight="440" />
+        <RowDefinition Height="260" MinHeight="200" MaxHeight="440" />
         <RowDefinition Height="5" />
-        <RowDefinition Height="210" MinHeight="120" MaxHeight="360" />
+        <RowDefinition Height="150" MinHeight="100" MaxHeight="360" />
       </Grid.RowDefinitions>
-      <Border ClipToBounds="True" Grid.Column="0" Grid.RowSpan="5" Background="#202630" Padding="12">
+      <Border ClipToBounds="True" Grid.Column="0" Grid.RowSpan="5" Background="{DynamicResource SuitePanel}" Padding="12">
         <Grid RowDefinitions="Auto,*">
           <TextBlock Text="RECURSOS Y CLIPS" Classes="panelHeading" Margin="0,0,0,12" />
           <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"><StackPanel Spacing="10">
-            <Button x:Name="ImportButton" Content="Importar PNG..." Click="OnImport" HorizontalAlignment="Stretch" />
+            <Button Classes="primary" x:Name="ImportButton" Content="Importar PNG..." Click="OnImport" HorizontalAlignment="Stretch" />
             <TextBlock x:Name="ResourceText" Text="Todavía no hay recursos." Classes="muted" />
             <ListBox x:Name="ResourceList" MaxHeight="220" SelectionChanged="OnResourceSelected" />
             <WrapPanel Orientation="Horizontal">
@@ -107,22 +106,15 @@
           </StackPanel></ScrollViewer>
         </Grid>
       </Border>
-      <GridSplitter Grid.Column="1" Grid.RowSpan="5" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" Background="#353E4C" />
-      <Border ClipToBounds="True" Grid.Column="2" Grid.Row="0" Background="#11151C" Padding="12">
+      <GridSplitter Grid.Column="1" Grid.RowSpan="5" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" Background="{DynamicResource SuiteBorder}" />
+      <Border ClipToBounds="True" Grid.Column="2" Grid.Row="0" Background="{DynamicResource SuiteViewer}" Padding="12">
         <Grid RowDefinitions="Auto,*">
           <Grid ColumnDefinitions="*,Auto">
             <TextBlock Text="VISOR" Classes="panelHeading" />
             <TextBlock Grid.Column="1" x:Name="ViewerInfo" Text="Sin imagen" Classes="muted" />
           </Grid>
           <StackPanel x:Name="EmptyViewer" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" MaxWidth="360">
-            <Border Width="68" Height="68" BorderBrush="#526173" BorderThickness="1" CornerRadius="6">
-              <Grid ColumnDefinitions="*,*" RowDefinitions="*,*">
-                <Border Background="#303946" />
-                <Border Grid.Column="1" Background="#222A35" />
-                <Border Grid.Row="1" Background="#222A35" />
-                <Border Grid.Row="1" Grid.Column="1" Background="#303946" />
-              </Grid>
-            </Border>
+            <Image Source="avares://SpriteLab.App/Assets/SpriteLab.png" Width="64" Height="64" />
             <TextBlock Text="No hay ningún sprite seleccionado" FontSize="17" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" />
             <TextBlock Text="Importa un PNG para visualizar la hoja de sprites." Classes="muted" TextAlignment="Center" />
           </StackPanel>
@@ -141,10 +133,10 @@
           </Grid>
         </Grid>
       </Border>
-      <GridSplitter Grid.Column="3" Grid.RowSpan="5" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" Background="#353E4C" />
-      <Border ClipToBounds="True" Grid.Column="4" Grid.RowSpan="5" Background="#202630" Padding="12">
+      <GridSplitter Grid.Column="3" Grid.RowSpan="5" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" Background="{DynamicResource SuiteBorder}" />
+      <Border ClipToBounds="True" Grid.Column="4" Grid.RowSpan="5" Background="{DynamicResource SuitePanel}" Padding="12">
         <TabControl x:Name="InspectorTabs" SelectedIndex="0">
-          <TabItem Header="Hoja"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Spacing="10" Margin="0,8,0,0">
+          <TabItem Header="Hoja"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Spacing="6" Margin="0,4,0,0">
           <TextBlock Text="Imagen" FontWeight="SemiBold" />
           <TextBlock x:Name="ResolutionText" Text="Resolución: —" Classes="muted" />
           <TextBlock Text="Tamaño de celda (px)" Classes="muted" />
@@ -157,7 +149,7 @@
           <Button x:Name="RestoreGridButton" Content="Restablecer dimensiones" Click="OnRestoreGrid" IsEnabled="False" HorizontalAlignment="Stretch" />
           <TextBlock x:Name="GridInfo" Text="Sin cuadrícula" Classes="muted" />
           </StackPanel></ScrollViewer></TabItem>
-          <TabItem Header="Vista"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Spacing="10" Margin="0,8,0,0">
+          <TabItem Header="Vista"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Spacing="6" Margin="0,4,0,0">
           <TextBlock Text="Fotograma" FontWeight="SemiBold" />
           <views:FramePreview x:Name="FramePreview" MaxWidth="200" Height="200" ClipToBounds="True" HorizontalAlignment="Stretch" />
           <StackPanel Orientation="Horizontal" Spacing="6">
@@ -200,7 +192,7 @@
               <Button Content="Aplicar anclaje" Click="OnApplyAnchor" Margin="0,0,6,4" />
               <Button Content="Quitar" Click="OnClearAnchor" />
             </WrapPanel>
-            <TextBlock Text="ALINEACIÓN AUTOMÁTICA" Classes="panelHeading" />
+            <Expander Header="ALINEACIÓN AUTOMÁTICA" HorizontalAlignment="Stretch"><StackPanel Spacing="6">
             <ComboBox x:Name="AlignMode" SelectedIndex="3">
               <ComboBoxItem Content="Centro horizontal visible" />
               <ComboBoxItem Content="Base visible" />
@@ -208,7 +200,8 @@
               <ComboBoxItem Content="Centro y base visibles" />
             </ComboBox>
             <Button Content="Alinear selección" Click="OnAlignFrames" />
-            <TextBlock Text="EDICIÓN MÚLTIPLE" Classes="panelHeading" />
+            </StackPanel></Expander>
+            <Expander Header="EDICIÓN MÚLTIPLE" HorizontalAlignment="Stretch"><StackPanel Spacing="6">
             <CheckBox x:Name="BatchMode" Content="Editar varias celdas" />
             <TextBox x:Name="BatchCells" Watermark="Ej.: 1,3-5,8" />
             <WrapPanel Orientation="Horizontal">
@@ -223,7 +216,8 @@
             </Grid>
             <Button Content="Mover selección (incremento)" Click="OnBatchDelta" />
             <TextBlock Text="Aplicar / Restablecer, anclajes y alinear actúan sobre la selección. Arrastrar mueve solo la celda visible." TextWrapping="Wrap" Classes="muted" />
-            <TextBlock Text="GUÍAS VISUALES" Classes="panelHeading" />
+            </StackPanel></Expander>
+            <Expander Header="GUÍAS VISUALES" HorizontalAlignment="Stretch"><StackPanel Spacing="6">
             <CheckBox x:Name="CenterGuide" Content="Centro vertical" IsChecked="True" />
             <CheckBox x:Name="GroundGuide" Content="Línea de suelo" IsChecked="True" />
             <CheckBox x:Name="BoundsGuide" Content="Límite de celda" IsChecked="True" />
@@ -234,7 +228,8 @@
             </Grid>
             <Button Content="Actualizar guías" Click="OnApplyGuides" />
             <TextBlock Text="Guías relativas a la celda. No cambian el PNG." Classes="muted" TextWrapping="Wrap" />
-          </StackPanel>
+            </StackPanel></Expander>
+            </StackPanel>
           <TextBlock Text="Comparar poses (Onion skin)" Classes="panelHeading" />
           <WrapPanel Orientation="Horizontal">
             <CheckBox x:Name="OnionPrevious" Content="Anterior (rojo)" IsEnabled="False" Margin="0,0,8,0" />
@@ -248,7 +243,7 @@
           <Slider x:Name="OnionOpacity" Minimum="10" Maximum="80" Value="35" IsEnabled="False" />
           <TextBlock x:Name="OnionFeedback" TextWrapping="Wrap" Classes="muted" />
           </StackPanel></ScrollViewer></TabItem>
-          <TabItem Header="Fotograma"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Spacing="10" Margin="0,8,0,0">
+          <TabItem Header="Fotograma"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Spacing="6" Margin="0,4,0,0">
           <TextBlock x:Name="FrameInfo" Text="Sin selección" Classes="muted" />
           <TextBlock x:Name="RectInfo" Text="Rectángulo: —" Classes="muted" />
           <TextBlock x:Name="VisibleBoundsInfo" Text="Área visible: valida la hoja" Classes="muted" TextWrapping="Wrap" />
@@ -258,8 +253,8 @@
           </StackPanel></ScrollViewer></TabItem>
         </TabControl>
       </Border>
-      <GridSplitter Grid.Column="2" Grid.Row="1" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" Background="#353E4C" />
-      <Border ClipToBounds="True" Grid.Column="2" Grid.Row="2" Background="#202630" Padding="12">
+      <GridSplitter Grid.Column="2" Grid.Row="1" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" Background="{DynamicResource SuiteBorder}" />
+      <Border ClipToBounds="True" Grid.Column="2" Grid.Row="2" Background="{DynamicResource SuitePanel}" Padding="12">
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
           <StackPanel Spacing="5">
             <TextBlock x:Name="AnimationHeading" Text="ANIMACIÓN Y LÍNEA DE TIEMPO · Sin clip" Classes="panelHeading" TextTrimming="CharacterEllipsis" />
@@ -287,7 +282,7 @@
               <TextBox x:Name="DurationInput" Width="74" Watermark="Auto" IsEnabled="False" Margin="0,0,8,4" />
               <Button x:Name="ApplyTimingButton" Content="Aplicar tiempo" Click="OnApplyTiming" IsEnabled="False" Margin="0,0,4,4" />
             </WrapPanel>
-            <Border Background="#171B22" Padding="6" CornerRadius="4">
+            <Border Background="{DynamicResource SuiteWindow}" Padding="6" CornerRadius="4">
               <StackPanel Spacing="4">
                 <TextBlock x:Name="TimelineInfo" Text="Sin fotogramas" Classes="muted" />
                 <views:CellStrip x:Name="CellStrip" Height="76" />
@@ -305,8 +300,8 @@
           </StackPanel>
         </ScrollViewer>
       </Border>
-      <GridSplitter Grid.Column="2" Grid.Row="3" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" Background="#353E4C" />
-      <Border ClipToBounds="True" Grid.Column="2" Grid.Row="4" Background="#202630" Padding="12">
+      <GridSplitter Grid.Column="2" Grid.Row="3" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" Background="{DynamicResource SuiteBorder}" />
+      <Border ClipToBounds="True" Grid.Column="2" Grid.Row="4" Background="{DynamicResource SuitePanel}" Padding="12">
         <Grid RowDefinitions="Auto,Auto,Auto,*">
           <Grid ColumnDefinitions="*,Auto">
             <TextBlock Text="VALIDACIÓN · DIAGNÓSTICOS" Classes="panelHeading" VerticalAlignment="Center" />
@@ -332,7 +327,7 @@
         </Grid>
       </Border>
     </Grid>
-    <Border Grid.Row="3" Background="#242A34" Padding="12,7">
+    <Border Grid.Row="3" Background="{DynamicResource SuitePanel}" Padding="12,7">
       <Grid ColumnDefinitions="*,Auto">
         <TextBlock x:Name="StatusText" TextTrimming="CharacterEllipsis" Text="Listo · Sin proyecto" Classes="muted" />
         <TextBlock Grid.Column="1" x:Name="VersionText" Classes="muted" />

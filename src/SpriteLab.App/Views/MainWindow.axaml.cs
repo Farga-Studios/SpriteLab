@@ -49,10 +49,14 @@ public partial class MainWindow : Window
     private bool _importing;
     private readonly CancellationTokenSource _lifetime = new();
 
+    private readonly Action _translate;
+    private DateTime? _lastSaved;
+
     public MainWindow()
     {
         InitializeComponent();
-        UiTranslate.StaticControls(this);
+        _translate = UiTranslate.Capture(this);
+        _translate();
         InitializeToolbarIcons();
         InitializeCaption();
         _editorReady = true;
@@ -76,7 +80,7 @@ public partial class MainWindow : Window
         Preview.PointerWheelChanged += OnPreviewWheel;
         AddHandler(KeyDownEvent, OnAnimationKey, Avalonia.Interactivity.RoutingStrategies.Bubble);
         FramePreviewZoom.Text = UiText.T("Ajustar");
-        VersionText.Text = (UiText.IsEnglish ? $"SpriteLab {GetVersion()} · SL7 polish" : $"SpriteLab {GetVersion()} · SL7 acabado");
+        VersionText.Text = $"SpriteLab {GetVersion()}";
         Opened += async (_, _) =>
         {
             try
@@ -245,24 +249,85 @@ public partial class MainWindow : Window
     private async void OnPreferences(object? sender,RoutedEventArgs e)
     {
         if(_importing)return;
-        SetBusy(true);
         try
         {
             var options=new[]{UiText.T("Idioma del sistema"),UiText.T("Español"),UiText.T("English")};
             var language=new ComboBox{ItemsSource=options,SelectedIndex=UiText.Preference=="es"?1:UiText.Preference=="en"?2:0};
-            var dialog=new SuiteDialog{Title=UiText.T("Preferencias"),Width=480,Height=210,CanResize=false};
-            var save=new Button{Content=UiText.T("Guardar"),Classes={"primary"}};
-            var cancel=new Button{Content=UiText.T("Cancelar")};
-            save.Click+=(_,_)=>dialog.Close(language.SelectedIndex);cancel.Click+=(_,_)=>dialog.Close(-1);
-            dialog.Content=new StackPanel{Margin=new Avalonia.Thickness(20),Spacing=12,Children={
-                new TextBlock{Text=UiText.T("Idioma"),FontWeight=FontWeight.SemiBold},language,
-                new TextBlock{Text=UiText.T("Selecciona el idioma. Se aplicará al reiniciar SpriteLab."),TextWrapping=TextWrapping.Wrap},
-                new WrapPanel{Orientation=Orientation.Horizontal,Children={save,cancel}}}};
-            var selected=await dialog.ShowDialog<int?>(this);
-            if(selected is >=0 and <=2){UiText.Save(new[]{"system","es","en"}[selected.Value]);StatusText.Text=UiText.T("Preferencias guardadas. Reinicia SpriteLab para aplicar el idioma.");}
+            var theme = new ComboBox { ItemsSource = new[] { UiText.T("Oscuro"), UiText.T("Claro") }, SelectedIndex = ActualThemeVariant == Avalonia.Styling.ThemeVariant.Light ? 1 : 0 };
+            var dialog = new SuiteDialog { Title = UiText.T("Preferencias"), Width = 490, Height = 270 };
+            var save = new Button { Content = UiText.T("Guardar"), Classes = { "primary" } };
+            var cancel = new Button { Content = UiText.T("Cancelar") };
+            save.Click += (_, _) => dialog.Close(true);
+            cancel.Click += (_, _) => dialog.Close(false);
+            TabItem Page(string title, string label, Control field) => new()
+            {
+                Header = UiText.T(title),
+                Content = new StackPanel { Margin = new Avalonia.Thickness(12), Spacing = 8,
+                    Children = { new TextBlock { Text = UiText.T(label) }, field } }
+            };
+            var tabs = new TabControl { Items = { Page("General", "Idioma", language), Page("Apariencia", "Tema", theme) } };
+            var footer = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right,
+                Spacing = 8, Children = { cancel, save } };
+            var layout = new Grid { Margin = new Avalonia.Thickness(20), RowDefinitions = new RowDefinitions("*,Auto") };
+            layout.Children.Add(tabs);
+            Grid.SetRow(footer, 1);
+            layout.Children.Add(footer);
+            dialog.Content = layout;
+            if (!await dialog.ShowDialog<bool>(this)) return;
+            UiText.Save(new[] { "system", "es", "en" }[language.SelectedIndex]);
+            UiPalette.Save(theme.SelectedIndex == 1);
+            ApplyAppearance();
         }
         catch(Exception ex){StatusText.Text=UiText.T("No se pudo guardar la preferencia.")+" "+ex.Message;}
-        finally{if(!_lifetime.IsCancellationRequested)SetBusy(false);}
+    }
+
+    private void ApplyAppearance()
+    {
+        _translate();
+        InitializeToolbarIcons();
+        ToolbarIcons.Set(CaptionMinimize, "minus", UiText.T("Minimizar"));
+        ToolbarIcons.Set(CaptionClose, "close", UiText.T("Cerrar"));
+        UpdateCaption();
+        _playIconActive = !(_playback?.IsPlaying == true);
+        UpdatePlaybackControls();
+        RefreshLocalizedLabels();
+        CellStrip.InvalidateVisual();
+        StatusText.Text = UiText.T("Preferencias guardadas.");
+    }
+
+    // Se actualizan únicamente etiquetas. Los campos de edición conservan incluso el texto sin aplicar.
+    private void RefreshLocalizedLabels()
+    {
+        if (_dirty) SaveIndicator.Text = UiText.T("Sin guardar");
+        SaveIndicator.Foreground = _dirty ? UiPalette.Warning : UiPalette.Muted;
+        if (!_dirty && _lastSaved is DateTime saved)
+            SaveIndicator.Text = UiText.T("Guardado") + $" · {saved:HH:mm:ss}";
+        else if (!_dirty && ProjectText.Text?.Length > 0) SaveIndicator.Text = UiText.T("✓ Proyecto abierto");
+        if (_sheets.Count > 0) ResourceText.Text = $"{_sheets.Count} " + UiText.T("recursos");
+        if (_bitmap is { } bmp) ResolutionText.Text = UiText.T("Resolución") + $": {bmp.PixelSize.Width} × {bmp.PixelSize.Height}";
+        if (_grid is not { } grid) return;
+        GridInfo.Text = UiText.IsEnglish ? $"{grid.Columns} columns × {grid.Rows} rows · {grid.Count} cells" :
+            $"{grid.Columns} columnas × {grid.Rows} filas · {grid.Count} celdas";
+        if (_selected is not int index) return;
+        UpdateOnion();
+        FramePreviewZoom.Text = FramePreview.ZoomLabel;
+        var offset = GetOffset(index);
+        OffsetInfo.Text = UiText.T("Desplazamiento") + $": {offset.X}, {offset.Y} px";
+        var anchor = GetAnchor(index);
+        AnchorInfo.Text = anchor is null ? UiText.T("Anclaje: sin asignar") : UiText.T("Anclaje") + $": {anchor.X}, {anchor.Y} px";
+        DurationInfo.Text = UiText.T("Duración: sin asignar");
+        var cell = grid.GetCell(index);
+        FrameInfo.Text = UiText.IsEnglish ? $"Cell {index + 1} · row {index / grid.Columns + 1}, column {index % grid.Columns + 1}" :
+            $"Celda {index + 1} · fila {index / grid.Columns + 1}, columna {index % grid.Columns + 1}";
+        RectInfo.Text = UiText.T("Rectángulo") + $": ({cell.X}, {cell.Y}) · {cell.Width} × {cell.Height}";
+        TimelineInfo.Text = UiText.T("Celda") + $" {index + 1} / {grid.Count}";
+        if (_playback is { } cursor && _playbackTrack is { } track)
+        {
+            var duration = track.DurationAt(cursor.Position);
+            DurationInfo.Text = UiText.T("Duración") + $": {duration:0.##} ms";
+            TimelineInfo.Text = UiText.T("Fotograma") + $" {cursor.Position + 1} / {cursor.Count} · " +
+                UiText.T("Celda") + $" {cursor.Cell + 1} · {duration:0.##} ms";
+        }
     }
 
     private void InitializeCaption()
@@ -317,11 +382,11 @@ public partial class MainWindow : Window
         ToolbarIcons.Set(ZoomOutButton, "zoom-out", UiText.T("Reducir zoom"));
         ToolbarIcons.Set(ZoomInButton, "zoom-in", UiText.T("Ampliar zoom"));
         ToolbarIcons.Set(ZoomResetButton, "reset", "Zoom 100%");
-        ToolbarIcons.Set(FitButton, "fit", "Ajustar vista");
+        ToolbarIcons.Set(FitButton, "fit", UiText.T("Ajustar vista"));
         ToolbarIcons.Set(ToggleGridButton, "grid", UiText.T("Mostrar u ocultar cuadrícula"));
-        ToolbarIcons.Set(FrameZoomOutButton, "zoom-out", "Reducir vista de fotograma");
-        ToolbarIcons.Set(FrameZoomInButton, "zoom-in", "Ampliar vista de fotograma");
-        ToolbarIcons.Set(FrameZoomResetButton, "fit", "Centrar fotograma");
+        ToolbarIcons.Set(FrameZoomOutButton, "zoom-out", UiText.T("Reducir vista de fotograma"));
+        ToolbarIcons.Set(FrameZoomInButton, "zoom-in", UiText.T("Ampliar vista de fotograma"));
+        ToolbarIcons.Set(FrameZoomResetButton, "fit", UiText.T("Centrar fotograma"));
     }
 
     private void OnScrub()
@@ -667,11 +732,11 @@ public partial class MainWindow : Window
         OffsetX.Text = offset.X.ToString();
         OffsetY.Text = offset.Y.ToString();
         FramePreview.SetOffset(offset.X, offset.Y);
-        OffsetInfo.Text = _selected.HasValue ? $"Desplazamiento: {offset.X}, {offset.Y} px" : UiText.T("Desplazamiento: —");
+        OffsetInfo.Text = _selected.HasValue ? UiText.T("Desplazamiento") + $": {offset.X}, {offset.Y} px" : UiText.T("Desplazamiento: —");
         var anchor = _selected is int c ? GetAnchor(c) : null;
         AnchorX.Text = (anchor?.X ?? 0).ToString();
         AnchorY.Text = (anchor?.Y ?? 0).ToString();
-        AnchorInfo.Text = anchor is null ? UiText.T("Anclaje: sin asignar") : $"Anclaje: {anchor.X}, {anchor.Y} px";
+        AnchorInfo.Text = anchor is null ? UiText.T("Anclaje: sin asignar") : UiText.T("Anclaje") + $": {anchor.X}, {anchor.Y} px";
         FramePreview.SetAnchor(anchor);
     }
 
@@ -923,9 +988,9 @@ public partial class MainWindow : Window
         _dirty = true;
         UpdateHistoryControls();
         if (_validationResult is not null) ClearDiagnostics();
-        ProjectText.Text = _projectName + " *";
-        SaveIndicator.Text = UiText.T("● Cambios sin guardar");
-        SaveIndicator.Foreground = new SolidColorBrush(Color.Parse("#E5B760"));
+        ProjectText.Text = _projectName;
+        SaveIndicator.Text = UiText.T("Sin guardar");
+        SaveIndicator.Foreground = UiPalette.Warning;
     }
 
     private void RefreshResources()
@@ -1405,8 +1470,8 @@ public partial class MainWindow : Window
         WorkspaceGrid.ColumnDefinitions[2].Width = new Avalonia.Controls.GridLength(1, Avalonia.Controls.GridUnitType.Star);
         WorkspaceGrid.ColumnDefinitions[4].Width = new Avalonia.Controls.GridLength(300);
         WorkspaceGrid.RowDefinitions[0].Height = new Avalonia.Controls.GridLength(1, Avalonia.Controls.GridUnitType.Star);
-        WorkspaceGrid.RowDefinitions[2].Height = new Avalonia.Controls.GridLength(320);
-        WorkspaceGrid.RowDefinitions[4].Height = new Avalonia.Controls.GridLength(210);
+        WorkspaceGrid.RowDefinitions[2].Height = new Avalonia.Controls.GridLength(260);
+        WorkspaceGrid.RowDefinitions[4].Height = new Avalonia.Controls.GridLength(150);
         StatusText.Text = UiText.T("Distribución restablecida");
     }
 
@@ -1470,7 +1535,7 @@ public partial class MainWindow : Window
         if (_playIconActive != playing)
         {
             _playIconActive = playing;
-            ToolbarIcons.Set(PlayButton, playing ? "pause" : "play", playing ? "Pausa (Espacio)" : UiText.T("Reproducir (Espacio)"));
+            ToolbarIcons.Set(PlayButton, playing ? "pause" : "play", playing ? UiText.T("Pausa (Espacio)") : UiText.T("Reproducir (Espacio)"));
         }
         UpdateScrubber();
         PlayMenu.Header = _playback?.IsPlaying == true ? UiText.T("Pausa") : UiText.T("Reproducir");
@@ -1959,7 +2024,7 @@ public partial class MainWindow : Window
             }
             var project = new ViewerProject(id, name, _sheets.ToArray(), _clips.ToArray());
             SaveIndicator.Text = UiText.T("Guardando…");
-            SaveIndicator.Foreground = new SolidColorBrush(Color.Parse("#AEBCCA"));
+            SaveIndicator.Foreground = UiPalette.Muted;
             var hash = await Task.Run(() => ViewerWorkspace.SaveAsync(folder, project, revision, _lifetime.Token));
             if (_lifetime.IsCancellationRequested) return false;
             _folder = folder;
@@ -1968,8 +2033,9 @@ public partial class MainWindow : Window
             _manifestHash = hash;
             _dirty = false;
             ProjectText.Text = name;
-            SaveIndicator.Text = (UiText.IsEnglish ? $"✓ Saved at {DateTime.Now:HH:mm:ss}" : $"✓ Guardado a las {DateTime.Now:HH:mm:ss}");
-            SaveIndicator.Foreground = new SolidColorBrush(Color.Parse("#79C9A0"));
+            _lastSaved = DateTime.Now;
+            SaveIndicator.Text = UiText.T("Guardado") + $" · {_lastSaved:HH:mm:ss}";
+            SaveIndicator.Foreground = UiPalette.Success;
             StatusText.Text = (UiText.IsEnglish ? $"Project saved · {folder}" : $"Proyecto guardado · {folder}");
             return true;
         }
@@ -1979,7 +2045,7 @@ public partial class MainWindow : Window
             {
                 StatusText.Text = (UiText.IsEnglish ? $"Save failed: {ex.Message}" : $"No se pudo guardar: {ex.Message}");
                 SaveIndicator.Text = UiText.T("Error al guardar");
-                SaveIndicator.Foreground = new SolidColorBrush(Color.Parse("#F08B8B"));
+                SaveIndicator.Foreground = UiPalette.Error;
             }
             return false;
         }
@@ -2024,9 +2090,10 @@ public partial class MainWindow : Window
             _folder = folder;
             _manifestHash = loaded.ManifestHash;
             _dirty = false;
+            _lastSaved = null;
             ProjectText.Text = _projectName;
             SaveIndicator.Text = UiText.T("✓ Proyecto abierto");
-            SaveIndicator.Foreground = new SolidColorBrush(Color.Parse("#79C9A0"));
+            SaveIndicator.Foreground = UiPalette.Success;
             if (first is not null) { ShowSheet(0, first); first = null; }
             else
             {
@@ -2054,7 +2121,7 @@ public partial class MainWindow : Window
     private async Task<bool> ConfirmDiscard()
     {
         var dialog = new SuiteDialog { Title = UiText.T("Cambios sin guardar"), Width = 480, Height = 210,
-            Background = new SolidColorBrush(Color.Parse("#202630")),
+            Background = UiPalette.Panel,
             CanResize = false, WindowStartupLocation = WindowStartupLocation.CenterOwner };
         var save = new Button { Classes = { "primary" }, Content = UiText.T("Guardar") };
         var discard = new Button { Classes = { "danger" }, Content = UiText.T("No guardar") };
@@ -2154,27 +2221,21 @@ public partial class MainWindow : Window
 
     private async void OnAbout(object? sender, RoutedEventArgs e)
     {
-        var dialog = new SuiteDialog {
-            Title = UiText.T("Acerca de SpriteLab"),
-            Width = 420,
-            Height = 220,
-            CanResize = false,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner
-        };
-        var close = new Button { Content = UiText.T("Cerrar"), HorizontalAlignment = HorizontalAlignment.Right };
+        var dialog = new SuiteDialog { Title = UiText.T("Acerca de SpriteLab"), Width = 400, Height = 440 };
+        var link = new Button { Content = UiText.T("Repositorio oficial · GitHub"), HorizontalAlignment = HorizontalAlignment.Stretch };
+        link.Click += async (_, _) => await TopLevel.GetTopLevel(dialog)!.Launcher.LaunchUriAsync(new Uri("https://github.com/Farga-Studios/SpriteLab"));
+        var close = new Button { Content = UiText.T("Cerrar"), IsDefault = true, HorizontalAlignment = HorizontalAlignment.Stretch };
         close.Click += (_, _) => dialog.Close();
-        dialog.Content = new StackPanel
-        {
-            Margin = new Avalonia.Thickness(24),
-            Spacing = 14,
-            Children =
-            {
-                new TextBlock { Text = $"SpriteLab {GetVersion()}", FontSize = 22 },
-                new TextBlock { Text = UiText.T("Herramienta independiente para sprites 2D."), TextWrapping = Avalonia.Media.TextWrapping.Wrap },
-                new TextBlock { Text = UiText.T("Editor de sprites, animaciones, procesamiento y exportación PNG, JSON y GIF."), TextWrapping = Avalonia.Media.TextWrapping.Wrap },
-                close
-            }
-        };
+        string variant = ActualThemeVariant == Avalonia.Styling.ThemeVariant.Light ? "negro" : "blanco";
+        using var stream = Avalonia.Platform.AssetLoader.Open(new Uri($"avares://SpriteLab.App/Assets/Farga-{variant}.png"));
+        using var studio = new Avalonia.Media.Imaging.Bitmap(stream);
+        TextBlock Center(string text, double size = 14) => new() { Text = text, FontSize = size,
+            TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap };
+        dialog.Content = new ScrollViewer { Content = new StackPanel { Margin = new Avalonia.Thickness(24), Spacing = 8, Children = {
+            new Image { Source = SuiteDialog.Logo, Width = 56, Height = 56 }, Center("SpriteLab", 24),
+            Center(UiText.T("Versión") + " " + GetVersion()), Center(UiText.T("Desarrollado por Farga Studios")),
+            new Image { Source = studio, Height = 54 }, Center(UiText.T("Licencia MIT")),
+            Center(UiText.T("Editor de sprites, animaciones, procesamiento y exportación PNG, JSON y GIF.")), link, close } } };
         await dialog.ShowDialog(this);
     }
 }

@@ -81,12 +81,21 @@ internal static class UpdateWindow
     {
         using var lifetime=CancellationTokenSource.CreateLinkedTokenSource(token);
         var dialog=new SuiteDialog{Title=UiText.T("Actualizaciones"),Width=620,Height=430,CanResize=true};
-        var status=new TextBlock{Text=UiText.T("Buscando actualizaciones…"),TextWrapping=TextWrapping.Wrap};
+        var status=new TextBlock{Text=UiText.T("Buscando actualizaciones…"),FontSize=18,FontWeight=FontWeight.SemiBold,TextWrapping=TextWrapping.Wrap};
+        var version = new TextBlock { Text = UiText.T("Versión instalada") + "   " + Installed, Foreground = UiPalette.Muted };
+        var heading = new TextBlock { Text = UiText.T("Novedades"), FontWeight = FontWeight.SemiBold, IsVisible = false };
         var notes=new TextBlock{TextWrapping=TextWrapping.Wrap};
-        var progress=new ProgressBar{Minimum=0,Maximum=100,Height=10};
+        var detail = new Expander { Header = UiText.IsEnglish ? "Technical details" : "Detalles técnicos", IsVisible = false };
+        void ShowFailure(string summary, Exception error)
+        {
+            status.Text = UiText.T(summary).TrimEnd(' ', ':');
+            detail.Content = new TextBlock { Text = error.Message, TextWrapping = TextWrapping.Wrap };
+            detail.IsVisible = true;
+        }
+        var progress=new ProgressBar{Minimum=0,Maximum=100,Height=6,IsIndeterminate=true};
         var download=new Button{Content=UiText.T("Descargar instalador"),Classes={"primary"},IsEnabled=false};
-        var close=new Button{Content=UiText.T("Cerrar")};
-        var install=new Button{Content=UiText.T("Instalar actualización"),IsEnabled=false,Classes={"primary"}};
+        var close=new Button{Content=UiText.T("Cerrar"),IsDefault=true};
+        var install=new Button{Content=UiText.T("Instalar actualización"),IsVisible=false,Classes={"primary"}};
         PreparedUpdate? prepared=null;
         install.Click+=(_,_)=>{if(prepared is not null)dialog.Close(prepared);};
         var client=Client();UpdateManifest? manifest=known;bool closed=false;
@@ -98,25 +107,38 @@ internal static class UpdateWindow
                 manifest??=await client.CheckAsync(Installed,lifetime.Token);
                 if(closed)return;
                 if(manifest is null){status.Text=UiText.T("No hay actualizaciones disponibles.");return;}
-                status.Text=UiText.T("Nueva versión: ")+manifest.Version;notes.Text=manifest.Notes;download.IsEnabled=IsInstalled;
+                status.Text=UiText.T("Nueva versión: ")+manifest.Version;notes.Text=manifest.Notes;heading.IsVisible=!string.IsNullOrWhiteSpace(notes.Text);download.IsEnabled=IsInstalled;
                 if(!IsInstalled)status.Text+=" · "+UiText.T("Versión portátil: descarga el ZIP de la nueva versión desde el repositorio oficial. No se instalará automáticamente.");
-            }catch(OperationCanceledException){}catch(Exception ex){if(!closed)status.Text=UiText.T("No se pudo comprobar la actualización: ")+ex.Message;}
+            }catch(OperationCanceledException){}catch(Exception ex){if (!closed) ShowFailure("No se pudo comprobar la actualización: ", ex);}
+            finally { if (!closed) { progress.IsIndeterminate = false; progress.IsVisible = false; } }
         };
         download.Click+=async(_,_)=>{
-            if(manifest is null)return;download.IsEnabled=false;install.IsEnabled=false;prepared=null;
+            if(manifest is null)return;download.IsEnabled=false;install.IsVisible=false;prepared=null;detail.IsVisible=false;progress.IsVisible=true;progress.Value=0;close.Content=UiText.T("Cancelar descarga");
             try{
                 status.Text=UiText.T("Descargando actualización…");
-                var path=await client.DownloadAsync(manifest,StagingRoot,new Progress<int>(v=>progress.Value=v),lifetime.Token);
+                var path=await client.DownloadAsync(manifest,StagingRoot,new Progress<int>(value => { progress.Value = value; if (!closed && progress.IsVisible) status.Text = UiText.T("Descargando actualización…") + "  " + value + "%"; }),lifetime.Token);
                 if(closed)return;
                 prepared=new PreparedUpdate(manifest,path);
-                install.IsEnabled=IsInstalled;
+                install.IsVisible=IsInstalled;download.IsVisible=false;
                 status.Text=IsInstalled?UiText.T("Instalador verificado. Instalar cerrará SpriteLab después de confirmar los cambios pendientes."):
                     UiText.T("Versión portátil: descarga el ZIP de la nueva versión desde el repositorio oficial. No se instalará automáticamente.");
-            }catch(OperationCanceledException){}catch(Exception ex){if(!closed)status.Text=UiText.T("No se pudo descargar la actualización: ")+ex.Message;}
-            finally{if(!closed)download.IsEnabled=true;}
+            }catch(OperationCanceledException){}catch(Exception ex){if (!closed) ShowFailure("No se pudo descargar la actualización: ", ex);}
+            finally{if(!closed){download.IsEnabled=true;progress.IsVisible=false;close.Content=UiText.T("Cerrar");}}
         };
-        var body=new StackPanel{Spacing=12,Margin=new Avalonia.Thickness(20),Children={status,notes,progress,new WrapPanel{Orientation=Orientation.Horizontal,Children={download,install,close}}}};
-        dialog.Content=new ScrollViewer{Content=body};
+        var body = new StackPanel { Spacing = 12, Children = { version, status, heading, notes, detail } };
+        var buttons = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right };
+        foreach (var button in new[] { download, install, close })
+        {
+            button.Margin = new Avalonia.Thickness(8, 4, 0, 0);
+            buttons.Children.Add(button);
+        }
+        var layout = new Grid { RowDefinitions = new RowDefinitions("*,Auto,Auto"), Margin = new Avalonia.Thickness(24) };
+        layout.Children.Add(new ScrollViewer { Content = body });
+        Grid.SetRow(progress, 1);
+        layout.Children.Add(progress);
+        Grid.SetRow(buttons, 2);
+        layout.Children.Add(buttons);
+        dialog.Content = layout;
         return await dialog.ShowDialog<PreparedUpdate?>(owner);
     }
 }

@@ -46,7 +46,7 @@ internal static class ToolbarIcons
         canvas.Children.Add(new IconPath { Data = Geometry.Parse(Paths[name]),
             Stroke = UiPalette.Icon, StrokeThickness = 1.8,
             StrokeLineCap = PenLineCap.Round, StrokeJoin = PenLineJoin.Round });
-        button.Content = new Viewbox { Width = 20, Height = 20, Child = canvas,
+        button.Content = new Viewbox { Width = 18, Height = 18, Child = canvas,
             Stretch = Stretch.Uniform };
         button.MinWidth = 36;
         button.MinHeight = 34;

@@ -18,16 +18,21 @@ internal static class UiText
     public static void Initialize()
     {
         try{if(File.Exists(PreferencePath)&&new FileInfo(PreferencePath).Length<=16)Preference=File.ReadAllText(PreferencePath).Trim();}catch(IOException){}catch(UnauthorizedAccessException){}
-        if(Preference is not ("system" or "es" or "en"))Preference="system";
-        IsEnglish=Preference=="en"||(Preference=="system"&&CultureInfo.CurrentUICulture.TwoLetterISOLanguageName!="es");
+        ApplyLanguage(Preference);
     }
+    internal static void ApplyLanguage(string preference)
+    {
+        Preference = preference is "es" or "en" ? preference : "system";
+        IsEnglish = Preference == "en" || (Preference == "system" && CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "es");
+    }
+    public static bool HasTranslation(string key) => English.ContainsKey(key);
     public static string T(string source)=>IsEnglish&&English.TryGetValue(source,out var translated)?translated:source;
     public static void Save(string preference)
     {
         if(preference is not ("system" or "es" or "en"))throw new ArgumentException("Invalid language.");
         Directory.CreateDirectory(Path.GetDirectoryName(PreferencePath)!);
         var tmp=PreferencePath+"."+Guid.NewGuid().ToString("N")+".tmp";
-        try{File.WriteAllText(tmp,preference);File.Move(tmp,PreferencePath,true);Preference=preference;}
+        try{File.WriteAllText(tmp,preference);File.Move(tmp,PreferencePath,true);ApplyLanguage(preference);}
         finally{if(File.Exists(tmp))File.Delete(tmp);}
     }
 }

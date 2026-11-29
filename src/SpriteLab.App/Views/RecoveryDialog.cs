@@ -15,7 +15,7 @@ internal static class RecoveryDialog
     {
         var dialog = new SuiteDialog { Title = T("Recuperación de actualizaciones", "Update recovery"),
             Width = 580, Height = 420, CanResize = true };
-        var panel = new StackPanel { Margin = new Avalonia.Thickness(20), Spacing = 12 };
+        var panel = new StackPanel { Spacing = 12 };
         var buttons = new WrapPanel();
         var later = new Button { Content = T("Más tarde", "Later") };
         later.Click += (_, _) => dialog.Close(RecoveryAction.Later);
@@ -62,8 +62,16 @@ internal static class RecoveryDialog
             }
         }
         Explain("Si no sabes qué opción elegir, pulsa Más tarde y consulta la ayuda.", "If you are unsure which option to choose, select Later and see the help documentation.");
-        panel.Children.Add(buttons);
-        dialog.Content = new ScrollViewer { Content = panel };
+        foreach (var action in buttons.Children.OfType<Button>())
+            action.Margin = new Avalonia.Thickness(0, 0, 8, 8);
+        later.IsDefault = true;
+        var layout = new Grid { RowDefinitions = new RowDefinitions("*,Auto"), Margin = new Avalonia.Thickness(24) };
+        layout.Children.Add(new ScrollViewer { Content = panel });
+        buttons.HorizontalAlignment = HorizontalAlignment.Right;
+        buttons.Margin = new Avalonia.Thickness(0, 12, 0, 0);
+        Grid.SetRow(buttons, 1);
+        layout.Children.Add(buttons);
+        dialog.Content = layout;
         return dialog.ShowDialog<RecoveryAction>(owner);
     }
 }
