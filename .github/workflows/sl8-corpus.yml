@@ -1,0 +1,29 @@
+name: SL8 corpus
+on:
+  push:
+    branches: [docs/sl8-universal-spritesheets]
+    paths:
+      - 'TestAssets/SL8/**'
+      - '.github/workflows/sl8-corpus.yml'
+permissions:
+  contents: read
+jobs:
+  corpus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate and verify fixtures
+        run: |
+          python TestAssets/SL8/generate_corpus.py /tmp/sl8-a
+          python TestAssets/SL8/generate_corpus.py /tmp/sl8-a --validate-only
+          python TestAssets/SL8/generate_corpus.py /tmp/sl8-b
+          diff -r /tmp/sl8-a /tmp/sl8-b
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SL8-synthetic-corpus
+          path: /tmp/sl8-a
+          retention-days: 14
