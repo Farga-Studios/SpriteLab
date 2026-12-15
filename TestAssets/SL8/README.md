@@ -1,0 +1,3 @@
+# SL8 synthetic corpus
+
+Run `python TestAssets/SL8/generate_corpus.py TestAssets/SL8/generated` from the repository root. Python 3.9+ standard library only. The output contains 21 PNGs and a manifest with region coordinates, expected counts, source hashes and RGBA hashes. Run again with `--validate-only` to check the generated output. Generated binaries are intentionally not committed; regenerate locally or in CI. U22 requires an authorized real SEALSWORN sample. U19 describes a rotated region in the manifest, not a complete third-party atlas format. These fixtures validate corpus integrity, not SpriteLab behavior; integration tests remain pending.
